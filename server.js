@@ -1,5 +1,5 @@
 const express = require("express");
-const { execFile } = require("child_process");
+const { exec } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 
@@ -87,7 +87,7 @@ app.post("/", (req, res) => {
   if (!isValidHost(host)) {
     return res.status(400).type("html").send(page("Enter a plain hostname or IP address.", null));
   }
-  execFile("ping", ["-c", "1", "-W", "2", host], { timeout: 4000 }, (err, stdout, stderr) => {
+  exec(`ping -c 1 -W 2 ${host}`, { timeout: 4000 }, (err, stdout, stderr) => {
     const detail = (stdout || stderr || (err && err.message) || "no reply").slice(0, 800);
     const status = err ? "down" : "up";
     res.type("html").send(page(null, { host, status, detail }));
